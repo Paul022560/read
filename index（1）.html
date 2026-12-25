@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📸 学情分析 · 拍照 + 文档录入答案</title>
+    <!-- Inter 字体 + Font Awesome 6 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f4f7fc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 24px 16px;
+            color: #1a2b3c;
+            line-height: 1.4;
+        }
+        .dashboard {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* 顶部 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header h1 i {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.9rem;
+        }
+        .camera-badge {
+            background: #e8f0fe;
+            color: #1e3c72;
+            font-weight: 600;
+            padding: 10px 22px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0, 40, 100, 0.08);
+            border: 1px solid rgba(30, 60, 114, 0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .camera-badge:hover {
+            background: #d4e2fc;
+            transform: translateY(-1px);
+        }
+        .camera-badge i {
+            font-size: 1.2rem;
+        }
+
+        /* 主网格 */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 26px;
+            box-shadow: 0 12px 30px rgba(0, 20, 50, 0.08);
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e3c72;
+        }
+        .card-header h2 i {
+            color: #2a5298;
+        }
+        .badge {
+            background: #d4e2fc;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        /* ===== 文档录入区 ===== */
+        .doc-import-section {
+            background: #f9fbfe;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #dae5f0;
+            margin-bottom: 18px;
+        }
+        .doc-import-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #1e3c72;
+            font-size: 0.95rem;
+        }
+        .doc-import-header i {
+            margin-right: 6px;
+            color: #2a5298;
+        }
+        .doc-import-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-radius: 40px;
+            border: 1px solid #cfddee;
+            background: #ffffff;
+            color: #1e3c72;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .btn-sm:hover {
+            background: #eef3fa;
+            border-color: #2a5298;
+        }
+        .btn-sm i {
+            font-size: 0.85rem;
+        }
+        .doc-preview {
+            margin-top: 12px;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 12px 14px;
+            border: 1px solid #dae5f0;
+            font-size: 0.85rem;
+            color: #2c3e5c;
+            min-height: 40px;
+            max-height: 80px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: 'Inter', monospace;
+            line-height: 1.5;
+        }
+        .doc-preview.empty {
+            color: #9bb1c7;
+            font-style: italic;
+        }
+        .file-input-hidden {
+            display: none;
+        }
+
+        /* ===== 答题卡答案预览区 ===== */
+        .answer-setup {
+            background: #f9fbfe;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #dae5f0;
+            margin-bottom: 20px;
+        }
+        .answer-setup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        .answer-setup-header i {
+            margin-right: 6px;
+        }
+        .reset-answers {
+            font-size: 0.8rem;
+            color: #5f7d9c;
+            cursor: pointer;
+            background: #eef3fa;
+            padding: 4px 12px;
+            border-radius: 40px;
+            border: 1px solid #cfddee;
+            transition: all 0.2s;
+        }
+        .reset-answers:hover {
+            background: #d4e2fc;
+        }
+        .answer-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .answer-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .answer-row .q-label {
+            width: 44px;
+            font-weight: 700;
+            color: #1e3c72;
+            font-size: 0.95rem;
+            background: #e8f0fe;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+        .answer-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .answer-opt {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+            background: #ffffff;
+            border: 2px solid #cfddee;
+            color: #5f7d9c;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        .answer-opt:hover {
+            border-color: #2a5298;
+            background: #f0f5fe;
+        }
+        .answer-opt.selected {
+            background: #2a5298;
+            border-color: #2a5298;
+            color: white;
+            box-shadow: 0 4px 10px rgba(42, 82, 152, 0.3);
+            transform: scale(1.02);
+        }
+        .answer-opt.selected.correct-answer {
+            background: #1e8e5c;
+            border-color: #1e8e5c;
+            box-shadow: 0 4px 10px rgba(30, 142, 92, 0.3);
+        }
+
+        /* ===== 拍照/答题卡区域 ===== */
+        .capture-area {
+            background: #f9fbfe;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #dae5f0;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #101f2f;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #3e5e7e;
+            transition: border-color 0.2s;
+        }
+        .preview-container.active {
+            border-color: #2a5298;
+            border-style: solid;
+        }
+
+        #videoElement {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        #capturedImage {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #101f2f;
+            display: none;
+        }
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #b8cde0;
+            gap: 10px;
+            font-size: 0.95rem;
+            text-align: center;
+            padding: 20px;
+        }
+        .placeholder i {
+            font-size: 3.2rem;
+            opacity: 0.6;
+            color: #5f7d9c;
+        }
+
+        /* 扫描线效果 */
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #2a5298, #4f8ae0, #2a5298, transparent);
+            border-radius: 4px;
+            filter: blur(1px);
+            box-shadow: 0 0 16px #2a5298;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .scan-line.active {
+            opacity: 1;
+            animation: scanMove 1.6s infinite ease-in-out;
+        }
+        @keyframes scanMove {
+            0% { top: 5%; opacity: 0.3; }
+            50% { top: 90%; opacity: 1; }
+            100% { top: 5%; opacity: 0.3; }
+        }
+
+        /* 拍照控件 */
+        .capture-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: none;
+            font-weight: 600;
+            padding: 12px 22px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1 0 auto;
+            background: #eef3fa;
+            color: #1e3c72;
+            border: 1px solid #cfddee;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .btn i {
+            font-size: 1rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            box-shadow: 0 8px 16px -8px #1e3c72;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #15315f, #1f4685);
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .btn-danger {
+            background: #fee9e7;
+            color: #b13a2e;
+            border-color: #f5cfca;
+        }
+        .btn-danger:hover {
+            background: #fdd9d5;
+        }
+
+        /* 答题卡识别结果预览 */
+        .answers-preview {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid #dae5f0;
+            margin-top: 12px;
+        }
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2c3e5c;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #b8cde0;
+        }
+        .preview-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+        }
+        .preview-q {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2c3e5c;
+            background: #f2f7ff;
+            padding: 4px 12px 4px 8px;
+            border-radius: 40px;
+            border: 1px solid #d4e2fc;
+        }
+        .preview-q .q-num {
+            font-weight: 700;
+            color: #1e3c72;
+            background: #ffffff;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            border: 1px solid #cfddee;
+        }
+        .preview-q .q-answer {
+            font-weight: 700;
+            color: #1e8e5c;
+        }
+        .preview-q .q-answer.wrong {
+            color: #c44536;
+        }
+
+        /* ===== 右侧分析看板 ===== */
+        .analytics-card {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        .stat-item {
+            background: #f9fcff;
+            border-radius: 18px;
+            padding: 16px 14px;
+            border: 1px solid #dae5f0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #5f7d9c;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0b1f33;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+        .stat-value small {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #6a8aa8;
+            margin-left: 2px;
+        }
+        .stat-trend {
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .trend-up { color: #1e8e5c; }
+        .trend-down { color: #c44536; }
+
+        .mastery-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .mastery-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .mastery-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2c3e5c;
+        }
+        .mastery-header span:last-child {
+            font-weight: 700;
+            color: #1e3c72;
+        }
+        .progress-bar-bg {
+            height: 9px;
+            background: #e2eaf6;
+            border-radius: 20px;
+            overflow: hidden;
+            width: 100%;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #2a5298, #4f8ae0);
+            width: 0%;
+            transition: width 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+        }
+
+        .question-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .q-tag {
+            background: #f0f5fe;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2c3e5c;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #cfddee;
+        }
+        .q-tag i {
+            font-size: 0.7rem;
+        }
+        .q-tag.good i { color: #1e8e5c; }
+        .q-tag.bad i { color: #c44536; }
+
+        /* 状态 */
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #6a8aa8;
+            margin-top: 8px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1e8e5c;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .status-dot.scanning {
+            background: #d97706;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 1000px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 { font-size: 1.5rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .card { padding: 16px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .capture-actions { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-chart-simple"></i> 
+                学情分析系统
+            </h1>
+            <div class="camera-badge" id="cameraBadge">
+                <i class="fas fa-camera"></i>
+                <span>拍照扫描答题卡</span>
+            </div>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="main-grid">
+            <!-- 左侧：答案录入 + 拍照扫描 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-pen-to-square"></i> 答案录入 · 拍照识别</h2>
+                    <span class="badge" id="scanBadge">准备就绪</span>
+                </div>
+
+                <!-- ===== 文档录入答案区 ===== -->
+                <div class="doc-import-section">
+                    <div class="doc-import-header">
+                        <span><i class="fas fa-file-lines"></i> 文档录入标准答案</span>
+                        <span style="font-size:0.75rem; color:#6a8aa8;">支持 TXT / CSV</span>
+                    </div>
+                    <div class="doc-import-actions">
+                        <button class="btn-sm" id="importDocBtn">
+                            <i class="fas fa-upload"></i> 上传文档
+                        </button>
+                        <button class="btn-sm" id="downloadTemplateBtn">
+                            <i class="fas fa-download"></i> 下载模板
+                        </button>
+                        <button class="btn-sm" id="clearDocBtn">
+                            <i class="fas fa-eraser"></i> 清空
+                        </button>
+                    </div>
+                    <input type="file" id="docFileInput" class="file-input-hidden" accept=".txt,.csv">
+                    <div class="doc-preview empty" id="docPreview">尚未导入文档。格式示例：B,C,A,D,B</div>
+                </div>
+
+                <!-- ===== 答案录入区 ===== -->
+                <div class="answer-setup">
+                    <div class="answer-setup-header">
+                        <span><i class="fas fa-check-circle"></i> 标准答案设置</span>
+                        <span class="reset-answers" id="resetAnswersBtn"><i class="fas fa-rotate-left"></i> 重置答案</span>
+                    </div>
+                    <div class="answer-grid" id="answerGrid">
+                        <!-- 动态生成5道题的标准答案设置 -->
+                    </div>
+                </div>
+
+                <!-- ===== 拍照区域 ===== -->
+                <div class="capture-area">
+                    <div class="preview-container" id="previewContainer">
+                        <div class="scan-line" id="scanLine"></div>
+                        <video id="videoElement" autoplay playsinline style="display: none;"></video>
+                        <img id="capturedImage" alt="答题卡照片">
+                        <div class="placeholder" id="placeholder">
+                            <i class="fas fa-camera"></i>
+                            <span>点击下方按钮开启摄像头或上传照片</span>
+                        </div>
+                    </div>
+
+                    <div class="capture-actions">
+                        <button class="btn" id="startCameraBtn">
+                            <i class="fas fa-video"></i> 开启摄像头
+                        </button>
+                        <button class="btn btn-primary" id="captureBtn" disabled>
+                            <i class="fas fa-circle"></i> 拍照识别
+                        </button>
+                        <button class="btn" id="uploadBtn">
+                            <i class="fas fa-image"></i> 上传照片
+                        </button>
+                        <button class="btn btn-danger" id="resetAllBtn">
+                            <i class="fas fa-rotate-left"></i> 重置
+                        </button>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/*" capture="environment" style="display: none;">
+                </div>
+
+                <!-- 识别结果预览 -->
+                <div class="answers-preview" id="answersPreview">
+                    <div class="preview-header">
+                        <span><i class="fas fa-list"></i> 识别结果</span>
+                        <span id="recognizedCount">0 / 5 题</span>
+                    </div>
+                    <div class="preview-options" id="previewOptions">
+                        <div class="preview-q" style="opacity: 0.6;"><i class="fas fa-spinner fa-pulse"></i> 等待拍照识别...</div>
+                    </div>
+                </div>
+
+                <!-- 状态行 -->
+                <div class="status-row">
+                    <span><span class="status-dot" id="statusDot"></span> <span id="statusText">摄像头未开启</span></span>
+                    <span>最后识别: <span id="lastScanTime">尚未</span></span>
+                </div>
+            </div>
+
+            <!-- 右侧：学情分析看板 -->
+            <div class="card analytics-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-chart-pie"></i> 学情分析 · 实时</h2>
+                    <span class="badge"><i class="fas fa-sync-alt"></i> 动态更新</span>
+                </div>
+
+                <!-- 关键统计 -->
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-check-circle"></i> 正确率</div>
+                        <div class="stat-value" id="accuracyValue">--<small>%</small></div>
+                        <div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> 较上次 +2.1%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-clock"></i> 平均用时</div>
+                        <div class="stat-value" id="timeValue">--<small>min</small></div>
+                        <div class="stat-trend trend-up"><i class="fas fa-arrow-down"></i> 缩短 0.4min</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-users"></i> 班级掌握度</div>
+                        <div class="stat-value" id="masteryValue">--<small>%</small></div>
+                        <div class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> +5%</div>
+                    </div>
+                </div>
+
+                <!-- 知识点掌握度 -->
+                <div style="margin-top: 4px;">
+                    <div style="display: flex; justify-content: space-between; font-weight: 600; color: #1e3c72; margin-bottom: 12px;">
+                        <span><i class="fas fa-book-open"></i> 知识点掌握度</span>
+                        <span style="font-size: 0.75rem; color: #6a8aa8;">班级平均</span>
+                    </div>
+                    <div class="mastery-list" id="masteryList"></div>
+                </div>
+
+                <!-- 各题正确率标签 -->
+                <div style="margin-top: 8px;">
+                    <div style="display: flex; justify-content: space-between; font-weight: 600; color: #1e3c72; margin-bottom: 12px;">
+                        <span><i class="fas fa-list-check"></i> 各题正确率</span>
+                        <span style="font-size: 0.75rem; color: #6a8aa8;">最近识别</span>
+                    </div>
+                    <div class="question-tags" id="questionTags">
+                        <div class="q-tag"><i class="fas fa-minus-circle"></i> 等待识别...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 题目数据 (答案可动态修改) ----------
+            let questions = [
+                { id: 1, correct: 'B' },
+                { id: 2, correct: 'C' },
+                { id: 3, correct: 'A' },
+                { id: 4, correct: 'D' },
+                { id: 5, correct: 'B' }
+            ];
+
+            // 模拟识别结果库 (每一组代表一次拍照识别得到的答案)
+            const mockRecognizedSets = [
+                ['B', 'C', 'A', 'D', 'B'],
+                ['B', 'C', 'A', 'D', 'A'],
+                ['A', 'C', 'A', 'D', 'B'],
+                ['B', 'B', 'A', 'D', 'B'],
+                ['B', 'C', 'A', 'C', 'B'],
+                ['C', 'C', 'A', 'D', 'B'],
+                ['B', 'C', 'B', 'D', 'B'],
+                ['B', 'C', 'A', 'D', 'C'],
+                ['A', 'C', 'A', 'D', 'A'],
+                ['B', 'C', 'A', 'D', 'D'],
+                ['B', 'C', 'A', 'D', 'B'],
+                ['D', 'C', 'A', 'D', 'B'],
+            ];
+            let recognizedIndex = 0;
+
+            // 知识点
+            const knowledgePoints = [
+                { name: '函数与导数', value: 82 },
+                { name: '三角函数', value: 71 },
+                { name: '数列', value: 68 },
+                { name: '立体几何', value: 89 },
+                { name: '概率统计', value: 77 }
+            ];
+
+            // ---------- DOM ----------
+            const answerGrid = document.getElementById('answerGrid');
+            const resetAnswersBtn = document.getElementById('resetAnswersBtn');
+            const video = document.getElementById('videoElement');
+            const capturedImage = document.getElementById('capturedImage');
+            const placeholder = document.getElementById('placeholder');
+            const previewContainer = document.getElementById('previewContainer');
+            const scanLine = document.getElementById('scanLine');
+            const startCameraBtn = document.getElementById('startCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const resetAllBtn = document.getElementById('resetAllBtn');
+            const fileInput = document.getElementById('fileInput');
+            const cameraBadge = document.getElementById('cameraBadge');
+            const scanBadge = document.getElementById('scanBadge');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const lastScanTime = document.getElementById('lastScanTime');
+            const previewOptions = document.getElementById('previewOptions');
+            const recognizedCount = document.getElementById('recognizedCount');
+
+            // 文档录入相关DOM
+            const importDocBtn = document.getElementById('importDocBtn');
+            const downloadTemplateBtn = document.getElementById('downloadTemplateBtn');
+            const clearDocBtn = document.getElementById('clearDocBtn');
+            const docFileInput = document.getElementById('docFileInput');
+            const docPreview = document.getElementById('docPreview');
+
+            // 分析看板元素
+            const accuracyValue = document.getElementById('accuracyValue');
+            const timeValue = document.getElementById('timeValue');
+            const masteryValue = document.getElementById('masteryValue');
+            const masteryList = document.getElementById('masteryList');
+            const questionTags = document.getElementById('questionTags');
+
+            // 状态
+            let stream = null;
+            let isCameraOn = false;
+            let isScanning = false;
+            let hasCaptured = false;
+            let currentRecognized = null;
+
+            // ---------- 渲染答案录入区 ----------
+            function renderAnswerSetup() {
+                answerGrid.innerHTML = '';
+                questions.forEach((q, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'answer-row';
+
+                    const qLabel = document.createElement('div');
+                    qLabel.className = 'q-label';
+                    qLabel.textContent = q.id;
+
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'answer-options';
+
+                    ['A', 'B', 'C', 'D'].forEach(opt => {
+                        const optSpan = document.createElement('span');
+                        optSpan.className = 'answer-opt';
+                        if (q.correct === opt) {
+                            optSpan.classList.add('selected', 'correct-answer');
+                        }
+                        optSpan.textContent = opt;
+                        optSpan.dataset.qidx = idx;
+                        optSpan.dataset.opt = opt;
+
+                        optSpan.addEventListener('click', () => {
+                            questions[idx].correct = opt;
+                            renderAnswerSetup();
+                            if (currentRecognized) {
+                                updateAnalysis(currentRecognized);
+                            }
+                        });
+
+                        optionsDiv.appendChild(optSpan);
+                    });
+
+                    row.appendChild(qLabel);
+                    row.appendChild(optionsDiv);
+                    answerGrid.appendChild(row);
+                });
+            }
+
+            // ---------- 重置答案到默认 ----------
+            function resetAnswers() {
+                questions = [
+                    { id: 1, correct: 'B' },
+                    { id: 2, correct: 'C' },
+                    { id: 3, correct: 'A' },
+                    { id: 4, correct: 'D' },
+                    { id: 5, correct: 'B' }
+                ];
+                renderAnswerSetup();
+                if (currentRecognized) {
+                    updateAnalysis(currentRecognized);
+                }
+            }
+
+            // ---------- 文档导入处理 ----------
+            function handleDocImport(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const content = e.target.result.trim();
+                    // 显示预览
+                    docPreview.textContent = content || '（文件内容为空）';
+                    docPreview.classList.remove('empty');
+
+                    // 解析答案：支持 "B,C,A,D,B" 或 "B C A D B" 或 "BCADB" 或 "1.B 2.C ..."
+                    let answers = [];
+
+                    // 尝试按逗号/空格/分号分割
+                    const parts = content.split(/[,，\s;；]+/).filter(p => p.length > 0);
+                    
+                    if (parts.length >= 5) {
+                        // 取前5个有效答案
+                        for (let i = 0; i < 5; i++) {
+                            const val = parts[i].toUpperCase().replace(/[^A-D]/g, '');
+                            if (val && ['A','B','C','D'].includes(val)) {
+                                answers.push(val);
+                            } else {
+                                // 尝试从类似 "1.B" 中提取
+                                const match = parts[i].match(/[A-D]/i);
+                                if (match) {
+                                    answers.push(match[0].toUpperCase());
+                                } else {
+                                    answers.push(null);
+                                }
+                            }
+                        }
+                    } else {
+                        // 可能是连续字母如 "BCADB"
+                        const compact = content.replace(/[^A-Da-d]/g, '').toUpperCase();
+                        if (compact.length >= 5) {
+                            for (let i = 0; i < 5; i++) {
+                                answers.push(compact[i]);
+                            }
+                        }
+                    }
+
+                    // 如果解析成功至少部分答案，应用
+                    if (answers.length >= 5) {
+                        // 更新标准答案
+                        for (let i = 0; i < 5; i++) {
+                            if (answers[i] && ['A','B','C','D'].includes(answers[i])) {
+                                questions[i].correct = answers[i];
+                            }
+                        }
+                        renderAnswerSetup();
+                        if (currentRecognized) {
+                            updateAnalysis(currentRecognized);
+                        }
+                        statusText.textContent = '文档答案导入成功';
+                        scanBadge.textContent = '答案已更新';
+                        setTimeout(() => {
+                            if (!isScanning) {
+                                statusText.textContent = '就绪';
+                                scanBadge.textContent = '准备就绪';
+                            }
+                        }, 2500);
+                    } else {
+                        alert('文档格式无法识别，请确保包含5个答案（如：B,C,A,D,B）。');
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            }
+
+            // ---------- 下载模板 ----------
+            function downloadTemplate() {
+                const template = 'B,C,A,D,B';
+                const blob = new Blob([template], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '答案模板.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            // ---------- 清空文档 ----------
+            function clearDocPreview() {
+                docPreview.textContent = '尚未导入文档。格式示例：B,C,A,D,B';
+                docPreview.classList.add('empty');
+            }
+
+            // ---------- 渲染知识点进度条 ----------
+            function renderMastery() {
+                masteryList.innerHTML = '';
+                knowledgePoints.forEach(kp => {
+                    const item = document.createElement('div');
+                    item.className = 'mastery-item';
+                    item.innerHTML = `
+                        <div class="mastery-header">
+                            <span>${kp.name}</span>
+                            <span>${kp.value}%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-fill" style="width: ${kp.value}%;"></div>
+                        </div>
+                    `;
+                    masteryList.appendChild(item);
+                });
+            }
+
+            // ---------- 更新各题正确率标签 ----------
+            function renderQuestionTags(recognized) {
+                if (!recognized) {
+                    questionTags.innerHTML = `<div class="q-tag"><i class="fas fa-minus-circle"></i> 等待识别...</div>`;
+                    return;
+                }
+                questionTags.innerHTML = '';
+                recognized.forEach((ans, idx) => {
+                    const q = questions[idx];
+                    const isCorrect = ans === q.correct;
+                    const tag = document.createElement('div');
+                    tag.className = `q-tag ${isCorrect ? 'good' : 'bad'}`;
+                    const icon = document.createElement('i');
+                    icon.className = isCorrect ? 'fas fa-check-circle' : 'fas fa-times-circle';
+                    tag.appendChild(icon);
+                    tag.appendChild(document.createTextNode(` 第${q.id}题`));
+                    questionTags.appendChild(tag);
+                });
+            }
+
+            // ---------- 更新预览区识别结果卡片 ----------
+            function renderPreviewAnswers(recognized) {
+                if (!recognized) {
+                    previewOptions.innerHTML = `<div class="preview-q" style="opacity: 0.6;"><i class="fas fa-spinner fa-pulse"></i> 等待拍照识别...</div>`;
+                    recognizedCount.textContent = `0 / ${questions.length} 题`;
+                    return;
+                }
+                previewOptions.innerHTML = '';
+                recognized.forEach((ans, idx) => {
+                    const q = questions[idx];
+                    const isCorrect = ans === q.correct;
+                    const div = document.createElement('div');
+                    div.className = 'preview-q';
+                    div.innerHTML = `
+                        <span class="q-num">${q.id}</span>
+                        <span>选: <strong class="q-answer ${isCorrect ? '' : 'wrong'}">${ans}</strong></span>
+                        <span style="font-size:0.75rem; color:${isCorrect ? '#1e8e5c' : '#c44536'};">
+                            ${isCorrect ? '✓' : '✗'}
+                        </span>
+                    `;
+                    previewOptions.appendChild(div);
+                });
+                recognizedCount.textContent = `${recognized.length} / ${questions.length} 题`;
+            }
+
+            // ---------- 更新统计数值 ----------
+            function updateStats(recognized) {
+                if (!recognized) {
+                    accuracyValue.innerHTML = `--<small>%</small>`;
+                    timeValue.innerHTML = `--<small>min</small>`;
+                    masteryValue.innerHTML = `--<small>%</small>`;
+                    return;
+                }
+                let correctCount = 0;
+                recognized.forEach((ans, idx) => {
+                    if (ans === questions[idx].correct) correctCount++;
+                });
+                const accuracy = Math.round((correctCount / questions.length) * 100);
+                accuracyValue.innerHTML = `${accuracy}<small>%</small>`;
+
+                const avgTime = (3.8 - (accuracy / 100) * 1.2).toFixed(1);
+                timeValue.innerHTML = `${avgTime}<small>min</small>`;
+
+                const mastery = Math.min(98, Math.round(accuracy * 0.85 + 12));
+                masteryValue.innerHTML = `${mastery}<small>%</small>`;
+            }
+
+            // ---------- 更新知识点掌握度 ----------
+            function updateKnowledgePoints(recognized) {
+                if (!recognized) return;
+                let correctCount = 0;
+                recognized.forEach((ans, idx) => {
+                    if (ans === questions[idx].correct) correctCount++;
+                });
+                const base = correctCount / questions.length * 100;
+                knowledgePoints[0].value = Math.min(98, Math.max(50, Math.round(78 + base * 0.2)));
+                knowledgePoints[1].value = Math.min(96, Math.max(45, Math.round(65 + base * 0.22)));
+                knowledgePoints[2].value = Math.min(94, Math.max(40, Math.round(60 + base * 0.18)));
+                knowledgePoints[3].value = Math.min(99, Math.max(55, Math.round(85 + base * 0.08)));
+                knowledgePoints[4].value = Math.min(97, Math.max(48, Math.round(70 + base * 0.15)));
+                renderMastery();
+            }
+
+            // ---------- 统一更新分析面板 ----------
+            function updateAnalysis(recognized) {
+                currentRecognized = recognized;
+                renderQuestionTags(recognized);
+                renderPreviewAnswers(recognized);
+                updateStats(recognized);
+                updateKnowledgePoints(recognized);
+            }
+
+            // ---------- 核心：识别 ----------
+            function recognizeAnswers() {
+                if (isScanning) return;
+                isScanning = true;
+                scanBadge.textContent = '识别中...';
+                statusDot.classList.add('scanning');
+                statusText.textContent = '正在识别答题卡...';
+                scanLine.classList.add('active');
+
+                setTimeout(() => {
+                    const recognized = mockRecognizedSets[recognizedIndex % mockRecognizedSets.length];
+                    recognizedIndex++;
+                    updateAnalysis(recognized);
+
+                    scanBadge.textContent = '识别完成';
+                    statusDot.classList.remove('scanning');
+                    statusText.textContent = '识别成功';
+                    lastScanTime.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                    scanLine.classList.remove('active');
+                    isScanning = false;
+                    captureBtn.disabled = false;
+                    captureBtn.innerHTML = `<i class="fas fa-circle"></i> 拍照识别`;
+
+                    setTimeout(() => {
+                        if (!isScanning) {
+                            statusText.textContent = '就绪';
+                            scanBadge.textContent = '准备就绪';
+                        }
+                    }, 2500);
+                }, 1600);
+            }
+
+            // ---------- 开启摄像头 ----------
+            async function startCamera() {
+                if (isCameraOn) return;
+                try {
+                    const mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: 'environment' }, 
+                        audio: false 
+                    });
+                    stream = mediaStream;
+                    video.srcObject = stream;
+                    video.style.display = 'block';
+                    capturedImage.style.display = 'none';
+                    placeholder.style.display = 'none';
+                    previewContainer.classList.add('active');
+                    isCameraOn = true;
+                    hasCaptured = false;
+                    captureBtn.disabled = false;
+                    startCameraBtn.innerHTML = `<i class="fas fa-video"></i> 摄像头已开启`;
+                    statusDot.classList.remove('scanning');
+                    statusText.textContent = '摄像头已开启';
+                    scanBadge.textContent = '摄像头就绪';
+                } catch (err) {
+                    console.error(err);
+                    alert('无法访问摄像头，请确保已授权。您也可以点击“上传照片”。');
+                    statusText.textContent = '摄像头不可用';
+                }
+            }
+
+            // ---------- 拍照 ----------
+            function capturePhoto() {
+                if (!isCameraOn || !video.srcObject) {
+                    alert('请先开启摄像头');
+                    return;
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg');
+
+                capturedImage.src = dataUrl;
+                capturedImage.style.display = 'block';
+                video.style.display = 'none';
+                hasCaptured = true;
+
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                isCameraOn = false;
+                video.srcObject = null;
+                startCameraBtn.innerHTML = `<i class="fas fa-video"></i> 重新开启摄像头`;
+
+                recognizeAnswers();
+            }
+
+            // ---------- 上传照片 ----------
+            function handleFileUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                    isCameraOn = false;
+                    video.style.display = 'none';
+                    startCameraBtn.innerHTML = `<i class="fas fa-video"></i> 开启摄像头`;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    capturedImage.src = e.target.result;
+                    capturedImage.style.display = 'block';
+                    video.style.display = 'none';
+                    placeholder.style.display = 'none';
+                    previewContainer.classList.add('active');
+                    hasCaptured = true;
+                    statusText.textContent = '照片已上传';
+                    scanBadge.textContent = '待识别';
+                    recognizeAnswers();
+                };
+                reader.readAsDataURL(file);
+                event.target.value = '';
+            }
+
+            // ---------- 重置全部 ----------
+            function resetAll() {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                isCameraOn = false;
+                video.srcObject = null;
+                video.style.display = 'none';
+
+                capturedImage.src = '';
+                capturedImage.style.display = 'none';
+                placeholder.style.display = 'flex';
+                previewContainer.classList.remove('active');
+
+                hasCaptured = false;
+                isScanning = false;
+                currentRecognized = null;
+                startCameraBtn.innerHTML = `<i class="fas fa-video"></i> 开启摄像头`;
+                captureBtn.disabled = true;
+                captureBtn.innerHTML = `<i class="fas fa-circle"></i> 拍照识别`;
+                statusDot.classList.remove('scanning');
+                statusText.textContent = '摄像头未开启';
+                scanBadge.textContent = '准备就绪';
+                lastScanTime.textContent = '尚未';
+
+                previewOptions.innerHTML = `<div class="preview-q" style="opacity: 0.6;"><i class="fas fa-spinner fa-pulse"></i> 等待拍照识别...</div>`;
+                recognizedCount.textContent = `0 / ${questions.length} 题`;
+
+                accuracyValue.innerHTML = `--<small>%</small>`;
+                timeValue.innerHTML = `--<small>min</small>`;
+                masteryValue.innerHTML = `--<small>%</small>`;
+                questionTags.innerHTML = `<div class="q-tag"><i class="fas fa-minus-circle"></i> 等待识别...</div>`;
+
+                knowledgePoints[0].value = 82;
+                knowledgePoints[1].value = 71;
+                knowledgePoints[2].value = 68;
+                knowledgePoints[3].value = 89;
+                knowledgePoints[4].value = 77;
+                renderMastery();
+
+                scanLine.classList.remove('active');
+
+                // 清空文档预览
+                clearDocPreview();
+            }
+
+            // ---------- 事件绑定 ----------
+            startCameraBtn.addEventListener('click', startCamera);
+            captureBtn.addEventListener('click', capturePhoto);
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileUpload);
+            resetAllBtn.addEventListener('click', resetAll);
+            resetAnswersBtn.addEventListener('click', resetAnswers);
+
+            // 文档相关事件
+            importDocBtn.addEventListener('click', () => docFileInput.click());
+            docFileInput.addEventListener('change', handleDocImport);
+            downloadTemplateBtn.addEventListener('click', downloadTemplate);
+            clearDocBtn.addEventListener('click', clearDocPreview);
+
+            cameraBadge.addEventListener('click', () => {
+                if (!isCameraOn && !hasCaptured) {
+                    startCamera();
+                } else if (hasCaptured) {
+                    alert('请先重置后再开启摄像头，或直接上传新照片');
+                } else {
+                    startCamera();
+                }
+            });
+
+            // ---------- 初始化 ----------
+            window.addEventListener('DOMContentLoaded', () => {
+                renderAnswerSetup();
+                renderMastery();
+                accuracyValue.innerHTML = `--<small>%</small>`;
+                timeValue.innerHTML = `--<small>min</small>`;
+                masteryValue.innerHTML = `--<small>%</small>`;
+                placeholder.style.display = 'flex';
+                capturedImage.style.display = 'none';
+                video.style.display = 'none';
+                captureBtn.disabled = true;
+                statusText.textContent = '摄像头未开启';
+                scanBadge.textContent = '准备就绪';
+                clearDocPreview();
+            });
+
+            window.addEventListener('beforeunload', () => {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>
